@@ -75,16 +75,27 @@ def tlb_stats(tlb, tlb_time, mem_time):
     return hit_ratio, eat
 
 
-if __name__ == "__main__":
-    page_table = {0: 3, 1: 7, 2: 5, 4: 1}    # page: frame
-    tlb = TLB(2)
+def load_input(path):
+    """Read settings, page table and addresses from a JSON file."""
+    import json
+    with open(path) as f:
+        data = json.load(f)
+    page_table = {int(page): frame for page, frame in data["page_table"].items()}
+    return data, page_table
 
-    for address in [3000, 2100, 5000, 3000, 3500]:
-        physical, result = translate_with_tlb(address, 1024, page_table, tlb)
+
+if __name__ == "__main__":
+    import sys
+    path = sys.argv[1] if len(sys.argv) > 1 else "data/normal.json"
+    data, page_table = load_input(path)
+    page_size = data["page_size"]
+    tlb = TLB(data["tlb_size"])
+
+    print("Input file:", path)
+    for address in data["addresses"]:
+        physical, result = translate_with_tlb(address, page_size, page_table, tlb)
         print(address, "->", physical, result)
 
+    ratio, eat = tlb_stats(tlb, data["tlb_time"], data["mem_time"])
     print("hits:", tlb.hits, "misses:", tlb.misses)
-
-    ratio, eat = tlb_stats(tlb, tlb_time=20, mem_time=100)
-    print("hit ratio:", ratio)
-    print("EAT (ns):", eat)
+    print("hit ratio:", round(ratio, 2), " EAT (ns):", round(eat, 2))

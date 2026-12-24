@@ -20,6 +20,7 @@ def translate(address, page_size, page_table):
     physical = frame * page_size + offset
     return physical, False
 
+
 class TLB:
     """A small cache of page -> frame entries, with FIFO replacement."""
 
@@ -46,17 +47,30 @@ class TLB:
         self.entries[page] = frame
         self.order.append(page)
 
+
+def translate_with_tlb(address, page_size, page_table, tlb):
+    """Translate an address, checking the TLB first.
+    Returns (physical_address, result)."""
+    page, offset = split_address(address, page_size)
+
+    frame = tlb.lookup(page)
+    if frame is not None:                      # TLB hit
+        return frame * page_size + offset, "TLB hit"
+
+    if page not in page_table:                 # not in RAM
+        return None, "page fault"
+
+    frame = page_table[page]                   # TLB miss: use the page table
+    tlb.add(page, frame)
+    return frame * page_size + offset, "TLB miss"
+
+
 if __name__ == "__main__":
     page_table = {0: 3, 1: 7, 2: 5, 4: 1}    # page: frame
-    print(translate(3000, 1024, page_table))  # (6072, False)
-    print(translate(5000, 1024, page_table))  # (1928, False)
-    print(translate(3500, 1024, page_table))  # (None, True)
-
     tlb = TLB(2)
-    print(tlb.lookup(2))   # None (miss)
-    tlb.add(2, 5)
-    print(tlb.lookup(2))   # 5 (hit)
-    tlb.add(0, 3)
-    tlb.add(4, 1)          # TLB full, so page 2 (oldest) is removed
-    print(tlb.lookup(2))   # None (miss)
+
+    for address in [3000, 3100, 5000, 3000, 3500]:
+        physical, result = translate_with_tlb(address, 1024, page_table, tlb)
+        print(address, "->", physical, result)
+
     print("hits:", tlb.hits, "misses:", tlb.misses)

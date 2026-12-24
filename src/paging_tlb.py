@@ -65,12 +65,26 @@ def translate_with_tlb(address, page_size, page_table, tlb):
     return frame * page_size + offset, "TLB miss"
 
 
+def tlb_stats(tlb, tlb_time, mem_time):
+    """Return (hit_ratio, effective_access_time).
+    EAT = h*(t+m) + (1-h)*(t+2m)"""
+    total = tlb.hits + tlb.misses
+    hit_ratio = tlb.hits / total if total > 0 else 0
+    eat = (hit_ratio * (tlb_time + mem_time)
+           + (1 - hit_ratio) * (tlb_time + 2 * mem_time))
+    return hit_ratio, eat
+
+
 if __name__ == "__main__":
     page_table = {0: 3, 1: 7, 2: 5, 4: 1}    # page: frame
     tlb = TLB(2)
 
-    for address in [3000, 3100, 5000, 3000, 3500]:
+    for address in [3000, 2100, 5000, 3000, 3500]:
         physical, result = translate_with_tlb(address, 1024, page_table, tlb)
         print(address, "->", physical, result)
 
     print("hits:", tlb.hits, "misses:", tlb.misses)
+
+    ratio, eat = tlb_stats(tlb, tlb_time=20, mem_time=100)
+    print("hit ratio:", ratio)
+    print("EAT (ns):", eat)

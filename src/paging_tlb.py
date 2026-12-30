@@ -85,16 +85,26 @@ def load_input(path):
 
 
 if __name__ == "__main__":
-    import sys
-    path = sys.argv[1] if len(sys.argv) > 1 else "data/normal.json"
-    data, page_table = load_input(path)
-    page_size = data["page_size"]
-    tlb = TLB(data["tlb_size"])
+    import argparse
 
-    print("Input file:", path)
+    parser = argparse.ArgumentParser(description="Paging and TLB simulator")
+    parser.add_argument("file", nargs="?", default="data/normal.json",
+                        help="JSON input file")
+    parser.add_argument("--page-size", type=int, help="override the page size")
+    parser.add_argument("--tlb-size", type=int, help="override the TLB size")
+    args = parser.parse_args()
+
+    data, page_table = load_input(args.file)
+    page_size = args.page_size or data["page_size"]     # use override if given
+    tlb_size = args.tlb_size or data["tlb_size"]
+    tlb = TLB(tlb_size)
+
+    print("Input file:", args.file, "| page size:", page_size, "| TLB size:", tlb_size)
+    print(f"{'Address':>8} {'Page':>5} {'Offset':>7} {'Physical':>9}  Result")
     for address in data["addresses"]:
+        page, offset = split_address(address, page_size)
         physical, result = translate_with_tlb(address, page_size, page_table, tlb)
-        print(address, "->", physical, result)
+        print(f"{address:>8} {page:>5} {offset:>7} {str(physical):>9}  {result}")
 
     ratio, eat = tlb_stats(tlb, data["tlb_time"], data["mem_time"])
     print("hits:", tlb.hits, "misses:", tlb.misses)

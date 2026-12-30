@@ -1,0 +1,8 @@
+{
+  "page_size": 1024,
+  "tlb_size": 1,
+  "tlb_time": 20,
+  "mem_time": 100,
+  "page_table": {"0": 4, "1": 2},
+  "addresses": [0, 1023, 1024, 2047, 2048, 0]
+}

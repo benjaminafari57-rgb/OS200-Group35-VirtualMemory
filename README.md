@@ -8,8 +8,8 @@ We are a group of two, so we built two modules plus the comparison, as the brief
 
 | Member | Index number | GitHub | Module |
 |---|---|---|---|
-| Afari Benjamin Nyameyie | `INDEX_NUMBER` | benjaminafari57-rgb | Module 1: Paging address translation with a TLB |
-| Agyepong Princess Ohenewaa | `INDEX_NUMBER` | `GITHUB_USERNAME` | Module 2: Page replacement (FIFO, LRU, Optimal, Clock) |
+| Afari Benjamin Nyameyie | 224CS02001290 | benjaminafari57-rgb | Module 1: Paging address translation with a TLB |
+| Agyepong Princess Ohenewaa | 225CS02000203 | princessagyepong | Module 2: Page replacement (FIFO, LRU, Optimal, Clock) |
 
 Benjamin uses a personal email (benjaminafari57@gmail.com) for his commits because no student email was issued.
 
@@ -25,12 +25,16 @@ pip install matplotlib pytest
 ## Project layout
 
 ```
-data/            JSON test inputs (normal, small, edge_case)
+data/                     JSON test inputs
+  normal/small/edge_case.json         Module 1
+  pages_normal/small/edge_case.json   Module 2
 src/
-  paging_tlb.py  Module 1: address split, page table, TLB, hit ratio, EAT
-  tlb_chart.py   Module 1: chart of TLB hits, misses and EAT
+  paging_tlb.py           Module 1: address split, page table, TLB, hit ratio, EAT
+  tlb_chart.py            Module 1: chart of TLB hits, misses and EAT
+  page_replacement.py     Module 2: FIFO, LRU, Optimal, Clock + chart
 tests/
-  test_paging_tlb.py  Unit tests for Module 1 (hand-worked answers)
+  test_paging_tlb.py          Unit tests for Module 1
+  test_page_replacement.py    Unit tests for Module 2
 ```
 
 ## Module 1: Paging and TLB
@@ -76,13 +80,39 @@ python src/tlb_chart.py
 
 ## Module 2: Page replacement
 
-_To be completed by Agyepong Princess Ohenewaa._
+Simulates four algorithms on the same reference string and shows each step:
+
+- FIFO: replaces the page that has been in memory longest
+- LRU: replaces the page not used for the longest time
+- Optimal: replaces the page whose next use is farthest away
+- Clock: gives a page a second chance if its reference bit is 1
+
+### Run
+
+```
+python src/page_replacement.py data/pages_normal.json
+python src/page_replacement.py data/pages_small.json
+python src/page_replacement.py data/pages_edge_case.json
+python src/page_replacement.py data/pages_normal.json --frames 4
+```
+
+A bar chart of page faults is shown and saved as `page_replacement_results.png`.
+
+### Results (page faults)
+
+| Test file | Frames | FIFO | LRU | Optimal | Clock |
+| --------- | ------ | ---- | --- | ------- | ----- |
+| normal    | 3      | 15   | 12  | 9       | 14    |
+| small     | 3      | 9    | 10  | 7       | 9     |
+| edge_case | 1      | 3    | 3   | 3       | 3     |
 
 ## Tests
 
 ```
 python -m pytest
 ```
+
+All 9 tests (5 for Module 1, 4 for Module 2) check hand-worked answers from class.
 
 ## Input format
 
